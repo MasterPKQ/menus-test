@@ -1,5 +1,7 @@
 package com.app.user.controller;
 
+import com.app.user.dto.ApiResponse;
+import com.app.user.dto.ResponseStatus;
 import com.app.user.entity.Permission;
 import com.app.user.service.PermissionService;
 import org.springframework.http.HttpStatus;
@@ -18,34 +20,39 @@ public class PermissionController {
     }
 
     @PostMapping
-    public ResponseEntity<Permission> create(@Valid @RequestBody Permission body) {
+    public ResponseEntity<ApiResponse<Permission>> create(@Valid @RequestBody Permission body) {
         Permission created = service.create(body);
-        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.of(ResponseStatus.SUCCESS, ResponseStatus.SUCCESS.getLabel(), created));
     }
 
     @GetMapping
-    public List<Permission> list() {
-        return service.findAll();
+    public ResponseEntity<ApiResponse<List<Permission>>> list() {
+        List<Permission> data = service.findAll();
+        return ResponseEntity.ok(ApiResponse.list(ResponseStatus.SUCCESS, ResponseStatus.SUCCESS.getLabel(), data, 0, 0));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Permission> get(@PathVariable String id) {
+    public ResponseEntity<ApiResponse<Permission>> get(@PathVariable String id) {
         Permission found = service.findById(id);
-        if (found == null) return ResponseEntity.notFound().build();
-        return ResponseEntity.ok(found);
+        if (found == null) return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ApiResponse.list(ResponseStatus.NOT_FOUND, ResponseStatus.NOT_FOUND.getLabel(), null, 0, 0));
+        return ResponseEntity.ok(ApiResponse.list(ResponseStatus.SUCCESS, ResponseStatus.SUCCESS.getLabel(), found, 0, 0));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Permission> update(@PathVariable String id, @Valid @RequestBody Permission update) {
+    public ResponseEntity<ApiResponse<Permission>> update(@PathVariable String id, @Valid @RequestBody Permission update) {
         Permission updated = service.update(id, update);
-        if (updated == null) return ResponseEntity.notFound().build();
-        return ResponseEntity.ok(updated);
+        if (updated == null) return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ApiResponse.of(ResponseStatus.NOT_FOUND, ResponseStatus.NOT_FOUND.getLabel(), null));
+        return ResponseEntity.ok(ApiResponse.of(ResponseStatus.SUCCESS, ResponseStatus.SUCCESS.getLabel(), updated));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable String id) {
+    public ResponseEntity<ApiResponse<Object>> delete(@PathVariable String id) {
         boolean deleted = service.delete(id);
-        if (!deleted) return ResponseEntity.notFound().build();
-        return ResponseEntity.noContent().build();
+        if (!deleted) return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ApiResponse.of(ResponseStatus.NOT_FOUND, ResponseStatus.NOT_FOUND.getLabel(), null));
+        return ResponseEntity.ok(ApiResponse.of(ResponseStatus.SUCCESS, ResponseStatus.SUCCESS.getLabel(), null));
     }
 }
